@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Wish": {
+      "title": "Wish",
+      "description": "A birthday wish submitted by a friend or relative for Sevinch opa.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Full name of the friend or relative sending the wish."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Dugona", "Qarindosh"],
+          "description": "Sender relationship category."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Birthday wish message content."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the submitting user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-validated creation timestamp."
+        },
+        "displayDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Formatted display date label."
+        }
+      },
+      "required": ["senderName", "category", "message", "authorUid", "createdAt", "displayDate"]
+    },
+    "Gift": {
+      "title": "Gift",
+      "description": "A symbolic birthday gift sent by a friend or relative to Sevinch opa.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Full name of the friend or relative sending the gift."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Dugona", "Qarindosh"],
+          "description": "Sender relationship category."
+        },
+        "giftKey": {
+          "type": "string",
+          "enum": ["rose_bouquet", "silk_hijab", "golden_tasbih", "duas_keepsake"],
+          "description": "Selected birthday gift identifier."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Short note attached to the birthday gift."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the submitting user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-validated creation timestamp."
+        },
+        "displayDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Formatted display date label."
+        }
+      },
+      "required": ["senderName", "category", "giftKey", "note", "authorUid", "createdAt", "displayDate"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Owner/admin authorization marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/Wish" },
+      "description": "Birthday wishes submitted for Sevinch opa. Readable globally only by Sevinch opa (owner)."
+    },
+    "/gifts/{giftId}": {
+      "schema": { "$ref": "#/entities/Gift" },
+      "description": "Birthday gifts sent for Sevinch opa. Readable globally only by Sevinch opa (owner)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Restricted owner/admin records."
+    }
+  }
+}

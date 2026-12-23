@@ -1,0 +1,2748 @@
+@use './tokens' as *;
+@use './mixins' as *;
+@use './animations';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: $color-ivory;
+  color: $color-ink;
+  font-family: $font-sans;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: $color-ivory;
+  color: $color-ink;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, p, figure, blockquote {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.experience-shell {
+  min-height: 100vh;
+  background-color: $color-ivory;
+  overflow-x: clip;
+
+  // Arabic RTL typography refinement — never break cursive Arabic ligatures with letter-spacing
+  &.is-rtl {
+    font-family: $font-arabic;
+
+    h1, h2, h3, h4, p, blockquote, figcaption, .editorial-header__brand,
+    .loading-curtain__title, .wish-moment__text, .scene-finale__signature,
+    .cinema-hero-title, .cinema-hero-subtitle, .cinema-wish__text,
+    .cinema-finale-title, .cinema-finale-message, .cinema-finale-sig,
+    .cinema-gift-note, .cinema-sanctuary-sub, .gallery-modal__heading {
+      font-family: $font-arabic;
+      letter-spacing: 0 !important;
+      font-style: normal !important;
+    }
+
+    .editorial-header__link,
+    .scene-arrival__date,
+    .scene-reveal__chapter,
+    .scene-gallery__chapter,
+    .scene-atmosphere__chapter,
+    .scene-finale__chapter,
+    .music-control__label,
+    .editorial-btn,
+    .scene-atmosphere__hint,
+    .gallery-plate__index,
+    .lightbox__counter,
+    .lightbox__close,
+    .editorial-footer,
+    .gift-stage__note-kicker,
+    .cinema-kicker,
+    .cinema-btn,
+    .cinema-dock__btn,
+    .cinema-dock__icon-btn,
+    .cinema-dock__toggle-pill,
+    .gallery-modal__chapter,
+    .gallery-modal__close {
+      font-family: $font-arabic;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+      font-size: 0.9rem;
+    }
+
+    .cinema-hero-title {
+      line-height: 1.2;
+    }
+
+    .cinema-wish__text {
+      line-height: 1.62;
+    }
+
+    .cinema-finale-title {
+      line-height: 1.24;
+    }
+
+    .editorial-header__link::after {
+      transform-origin: right center;
+    }
+
+    .scroll-hairline__fill {
+      transform-origin: right center;
+    }
+
+    .cinema-dock__progress-fill {
+      transform-origin: right center;
+    }
+
+    .scene-arrival__title {
+      line-height: 1.24;
+    }
+
+    .scene-reveal__heading,
+    .scene-gallery__heading,
+    .scene-finale__heading {
+      line-height: 1.28;
+    }
+
+    .wish-moment__text {
+      line-height: 1.72;
+    }
+
+    .editorial-btn svg {
+      transform: scaleX(-1);
+    }
+
+    .lightbox__stage svg {
+      transform: scaleX(-1);
+    }
+  }
+}
+
+// ---------- Luxury Initial Loading Curtain ----------
+.loading-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $color-ivory;
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255, 252, 247, 0.85) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 100%, rgba(203, 180, 142, 0.16) 0%, transparent 70%);
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+  transition:
+    clip-path 0.85s $ease-editorial,
+    opacity 0.65s ease;
+
+  &.is-ready {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  &__star {
+    color: $color-champagne-muted;
+    animation: loader-star-turn 14s linear infinite;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: clamp(2.1rem, 4vw, 2.8rem);
+    font-weight: 400;
+    color: $color-burgundy;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+
+  &__subtitle {
+    @include kicker-text($color-ink-muted);
+    font-size: 0.68rem;
+  }
+
+  &__track {
+    margin-top: 10px;
+    width: 124px;
+    height: 1px;
+    background-color: $color-line-light;
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: $color-burgundy;
+    transform-origin: left center;
+    animation: loader-bar-sweep 1.2s $ease-editorial forwards;
+  }
+}
+
+section[id] {
+  scroll-margin-top: $header-height;
+
+  @include mobile {
+    scroll-margin-top: $header-height-mobile;
+  }
+}
+
+// ---------- Scroll progress hairline ----------
+.scroll-hairline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+
+  &__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, $color-burgundy 0%, $color-champagne-muted 100%);
+    transform-origin: left center;
+    transform: scaleX(var(--scroll-progress, 0));
+  }
+}
+
+// ---------- Top Bar (Strict 3-Zone Contract) ----------
+.editorial-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: $header-height;
+  z-index: 50;
+  transition:
+    background-color 0.35s $ease-editorial,
+    border-color 0.35s $ease-editorial;
+  border-bottom: 1px solid transparent;
+
+  &.is-scrolled {
+    background-color: rgba(245, 240, 233, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom-color: $color-line-light;
+  }
+
+  @include mobile {
+    height: $header-height-mobile;
+    background-color: rgba(245, 240, 233, 0.94);
+    border-bottom-color: $color-line-light;
+  }
+
+  &__inner {
+    @include container;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+
+    @include mobile {
+      gap: 12px;
+    }
+  }
+
+  &__brand {
+    font-family: $font-serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: $color-burgundy;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: opacity 0.2s ease;
+    @include focus-ring;
+
+    &:hover {
+      opacity: 0.78;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(20px, 2.6vw, 36px);
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__link {
+    position: relative;
+    font-family: $font-sans;
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $color-ink-muted;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-block: 6px;
+    transition: color 0.2s ease;
+    @include focus-ring;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 1px;
+      background-color: $color-burgundy;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.28s $ease-editorial;
+    }
+
+    &:hover,
+    &.is-active {
+      color: $color-burgundy;
+
+      &::after {
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+// ---------- Header Right Zone: Language Switch + Music Control ----------
+.editorial-header__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+
+  @include mobile {
+    gap: 8px;
+  }
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &__btn {
+    min-height: 36px;
+    padding-inline: 4px;
+    font-family: $font-sans;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    color: $color-ink-muted;
+    transition: color 0.2s ease;
+    @include focus-ring;
+
+    &--ar {
+      font-family: $font-arabic;
+      font-size: 0.96rem;
+      letter-spacing: 0;
+    }
+
+    &:hover,
+    &.is-active {
+      color: $color-burgundy;
+      font-weight: 500;
+    }
+  }
+
+  &__sep {
+    font-size: 0.7rem;
+    color: $color-champagne-muted;
+    user-select: none;
+  }
+}
+
+// ---------- Custom Music Control ----------
+.music-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding-inline: 16px;
+  border: 1px solid $color-line-light;
+  background-color: rgba(250, 247, 242, 0.72);
+  color: $color-burgundy;
+  font-family: $font-sans;
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 0.22s $ease-silk,
+    border-color 0.22s $ease-silk,
+    color 0.22s $ease-silk;
+  @include focus-ring;
+
+  @include mobile {
+    min-height: 40px;
+    padding-inline: 14px;
+    gap: 8px;
+  }
+
+  &:hover {
+    background-color: $color-burgundy;
+    border-color: $color-burgundy;
+    color: $color-ivory;
+
+    .music-control__bars span {
+      background-color: $color-champagne-light;
+    }
+  }
+
+  &.is-playing {
+    background-color: $color-burgundy;
+    border-color: $color-burgundy;
+    color: $color-ivory;
+
+    .music-control__bars span {
+      background-color: $color-champagne-light;
+      animation: eq-bar 1.05s ease-in-out infinite;
+    }
+
+    .music-control__bars span:nth-child(2) {
+      animation-delay: 0.22s;
+    }
+
+    .music-control__bars span:nth-child(3) {
+      animation-delay: 0.44s;
+    }
+  }
+
+  &__bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    width: 12px;
+    height: 11px;
+    flex-shrink: 0;
+
+    span {
+      display: block;
+      width: 2px;
+      height: 100%;
+      background-color: $color-burgundy;
+      transform-origin: bottom center;
+      transform: scaleY(0.45);
+      transition: background-color 0.2s ease;
+
+      &:nth-child(2) {
+        transform: scaleY(0.85);
+      }
+
+      &:nth-child(3) {
+        transform: scaleY(0.55);
+      }
+    }
+  }
+
+  &__label {
+    white-space: nowrap;
+  }
+}
+
+.yt-hidden-host {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  left: -9999px;
+  top: -9999px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// ---------- Safe Image with Skeleton Shimmer & Blur-Up Reveal ----------
+.safe-image-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: $color-ivory-soft;
+
+  picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      opacity 0.65s $ease-editorial,
+      filter 0.75s $ease-editorial,
+      transform 0.95s $ease-editorial;
+  }
+
+  &.is-loading img {
+    opacity: 0;
+    filter: blur(12px);
+    transform: scale(1.04);
+  }
+
+  &.is-loaded img {
+    opacity: 1;
+    filter: blur(0);
+  }
+
+  &__skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: #ebe2d5;
+    overflow: hidden;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 252, 247, 0.55) 50%,
+        transparent 100%
+      );
+      animation: skeleton-shimmer 1.5s ease-in-out infinite;
+    }
+  }
+
+  &__fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    background: linear-gradient(155deg, $color-ivory-soft 0%, #e4d7c6 100%);
+    color: $color-burgundy;
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 1.15rem;
+  }
+}
+
+// ---------- SCENE 01: THE ARRIVAL ----------
+.scene-arrival {
+  @include silk-surface;
+  position: relative;
+  min-height: 100svh;
+  padding-top: calc(#{$header-height} + 24px);
+  padding-bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid $color-line-light;
+  overflow: hidden;
+
+  @include mobile {
+    min-height: 100svh;
+    padding-top: calc(#{$header-height-mobile} + 24px);
+    padding-bottom: 40px;
+  }
+
+  &__lattice {
+    position: absolute;
+    inset-inline-end: -140px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(320px, 42vw, 560px);
+    height: clamp(320px, 42vw, 560px);
+    color: $color-champagne-muted;
+    opacity: 0.16;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &__inner {
+    @include container;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(36px, 5vw, 84px);
+
+    @include tablet {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+
+  &__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 520px;
+
+    @include tablet {
+      align-items: center;
+      text-align: center;
+      margin-inline: auto;
+    }
+  }
+
+  &__date {
+    @include kicker-text($color-burgundy);
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+
+    &::before {
+      content: '';
+      width: 28px;
+      height: 1px;
+      background-color: $color-champagne-muted;
+    }
+
+    @include tablet {
+      &::after {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background-color: $color-champagne-muted;
+      }
+    }
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: clamp(3.3rem, 6.8vw, 5.8rem);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
+    color: $color-burgundy;
+    text-wrap: balance;
+    margin-bottom: 18px;
+  }
+
+  &__subtitle {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    font-weight: 400;
+    line-height: 1.35;
+    color: $color-ink-muted;
+    margin-bottom: 34px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+
+    @include tablet {
+      justify-content: center;
+    }
+
+    @include mobile {
+      gap: 16px 22px;
+    }
+  }
+
+  &__scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: $color-ink-muted;
+    font-family: $font-sans;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+    @include focus-ring;
+
+    @include mobile {
+      display: none;
+    }
+
+    &:hover {
+      color: $color-burgundy;
+    }
+
+    svg {
+      animation: gentle-pulse-line 2.4s ease-in-out infinite;
+    }
+  }
+}
+
+.editorial-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 12px 28px;
+  font-family: $font-sans;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 0.24s $ease-silk,
+    color 0.24s $ease-silk,
+    border-color 0.24s $ease-silk,
+    transform 0.2s $ease-silk;
+  @include focus-ring;
+
+  &--primary {
+    background-color: $color-burgundy;
+    color: $color-ivory;
+    border: 1px solid $color-burgundy;
+
+    &:hover {
+      background-color: $color-burgundy-deep;
+      border-color: $color-burgundy-deep;
+    }
+  }
+
+  &--ghost {
+    color: $color-burgundy;
+    border-bottom: 1px solid $color-line-champagne;
+    padding-inline: 2px;
+    min-height: 40px;
+
+    &:hover {
+      border-bottom-color: $color-burgundy;
+    }
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+// ---------- Interactive Gift Box Stage ----------
+.gift-stage {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+
+  &__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: $color-ivory-soft;
+    box-shadow:
+      0 26px 60px -28px rgba(36, 23, 27, 0.34),
+      0 4px 16px -6px rgba(100, 27, 48, 0.16);
+    border: 1px solid rgba(203, 180, 142, 0.35);
+  }
+
+  &__photo {
+    width: 100%;
+    height: 100%;
+    transition: transform 1.15s $ease-editorial, filter 0.8s $ease-editorial;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  // Flat matte champagne silk belly-band resting gracefully along the lower frame edge
+  // so the real burgundy gift box and satin bow stay unobstructed
+  &__band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 42px;
+    height: 1px;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(229, 214, 190, 0.22) 0%,
+      rgba(229, 214, 190, 0.92) 50%,
+      rgba(229, 214, 190, 0.22) 100%
+    );
+    box-shadow: 0 1px 8px rgba(36, 23, 27, 0.24);
+    transition: transform 0.85s $ease-editorial, opacity 0.55s ease;
+  }
+
+  &__veil {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: linear-gradient(
+      180deg,
+      rgba(36, 23, 27, 0.04) 0%,
+      rgba(36, 23, 27, 0.14) 72%,
+      rgba(36, 23, 27, 0.34) 100%
+    );
+    transition: opacity 0.85s $ease-editorial;
+    pointer-events: none;
+  }
+
+  // Refined burgundy wax-seal clasp tucked along the lower satin ribbon hairline
+  &__seal {
+    position: absolute;
+    bottom: 42px;
+    left: 50%;
+    z-index: 6;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    transform: translate(-50%, 50%);
+    background: radial-gradient(circle at 34% 30%, $color-burgundy-soft 0%, $color-burgundy 64%, $color-burgundy-deep 100%);
+    border: 1px solid rgba(229, 214, 190, 0.78);
+    box-shadow:
+      0 10px 26px rgba(36, 23, 27, 0.38),
+      inset 0 0 0 4px rgba(229, 214, 190, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: $color-ivory;
+    transition:
+      transform 0.55s $ease-editorial,
+      opacity 0.45s ease,
+      box-shadow 0.3s ease;
+    @include focus-ring($color-champagne-light);
+
+    @include mobile {
+      width: 56px;
+      height: 56px;
+      bottom: 38px;
+    }
+
+    &:hover {
+      transform: translate(-50%, 50%) scale(1.06);
+      box-shadow:
+        0 14px 32px rgba(36, 23, 27, 0.44),
+        inset 0 0 0 4px rgba(229, 214, 190, 0.28);
+    }
+
+    &-mono {
+      font-family: $font-serif;
+      font-size: 1.72rem;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+
+    &-hint {
+      font-family: $font-sans;
+      font-size: 0.48rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: $color-champagne-light;
+      margin-top: 2px;
+    }
+  }
+
+  // Revealed inner invitation card
+  &__note {
+    position: absolute;
+    inset: clamp(18px, 4vw, 36px);
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(20px, 4vw, 38px);
+    background-color: rgba(245, 240, 233, 0.94);
+    border: 1px solid rgba(203, 180, 142, 0.72);
+    box-shadow: 0 22px 50px -24px rgba(36, 23, 27, 0.4);
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.96);
+    pointer-events: none;
+    transition:
+      opacity 0.75s $ease-editorial 0.22s,
+      transform 0.75s $ease-editorial 0.22s;
+
+    &-kicker {
+      @include kicker-text($color-burgundy);
+      margin-bottom: 12px;
+    }
+
+    &-text {
+      font-family: $font-serif;
+      font-style: italic;
+      font-size: clamp(1.22rem, 2.1vw, 1.66rem);
+      font-weight: 400;
+      line-height: 1.44;
+      color: $color-ink;
+      max-width: 30ch;
+      margin-bottom: 22px;
+    }
+
+    &-divider {
+      width: 44px;
+      height: 1px;
+      background-color: $color-champagne-muted;
+      margin-bottom: 18px;
+    }
+  }
+
+  &__burst {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    overflow: hidden;
+  }
+
+  &__petal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 18px;
+    border-radius: 75% 18% 70% 25%;
+    background: linear-gradient(145deg, #8b2844 0%, $color-burgundy 72%, #3d0f1d 100%);
+    opacity: 0;
+    animation: burst-petal 1.5s $ease-editorial forwards;
+    animation-delay: var(--delay, 0s);
+  }
+
+  // Opened state
+  &.is-open {
+    .gift-stage__band {
+      transform: scaleX(0);
+      opacity: 0;
+    }
+
+    .gift-stage__veil {
+      opacity: 0.72;
+    }
+
+    .gift-stage__seal {
+      transform: translate(-50%, 60%) scale(0.5);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gift-stage__photo {
+      transform: scale(1.06);
+      filter: saturate(0.86);
+    }
+
+    .gift-stage__note {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+  }
+
+  &__caption {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 0.96rem;
+    color: $color-ink-muted;
+  }
+}
+
+// ---------- SCENE 02: THE REVEAL & PERSONAL DEDICATION ----------
+.scene-reveal {
+  background-color: $color-ivory-paper;
+  border-bottom: 1px solid $color-line-light;
+
+  &__opening {
+    padding-block: clamp(88px, 11vw, 148px);
+  }
+
+  &__inner {
+    @include container;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(44px, 6.5vw, 108px);
+    align-items: center;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+  }
+
+  &__media-col {
+    position: relative;
+  }
+
+  &__figure {
+    margin: 0;
+  }
+
+  &__image-wrap {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background-color: $color-ivory-soft;
+    border: 1px solid $color-line-champagne;
+    will-change: clip-path, opacity;
+  }
+
+  &__image-inner {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  &__figcaption {
+    margin-top: 14px;
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 0.98rem;
+    color: $color-ink-muted;
+  }
+
+  &__text-col {
+    max-width: 540px;
+  }
+
+  &__chapter {
+    @include kicker-text($color-burgundy);
+    display: block;
+    margin-bottom: 18px;
+  }
+
+  &__heading {
+    font-family: $font-serif;
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.08;
+    color: $color-burgundy;
+    text-wrap: balance;
+    margin-bottom: 24px;
+  }
+
+  &__rule {
+    width: 56px;
+    height: 1px;
+    background-color: $color-champagne-muted;
+    margin-bottom: 24px;
+  }
+
+  &__intro {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(1.22rem, 1.75vw, 1.48rem);
+    line-height: 1.6;
+    color: $color-ink-muted;
+  }
+}
+
+// Smooth Ivory -> Champagne environment transition with 3 separate choreographed wish moments
+.dedication-band {
+  background: linear-gradient(
+    180deg,
+    $color-ivory-paper 0%,
+    $color-champagne-surface 42%,
+    #e9dcc8 78%,
+    $color-ivory 100%
+  );
+  padding-block: clamp(72px, 9vw, 128px);
+  border-top: 1px solid $color-line-light;
+
+  &__inner {
+    @include container;
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(72px, 9vw, 124px);
+  }
+}
+
+.wish-moment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  &__rule {
+    display: block;
+    width: 100%;
+    height: 1px;
+    background-color: rgba(100, 27, 48, 0.22);
+    transform-origin: center;
+    will-change: transform;
+
+    &--bottom {
+      margin-top: 38px;
+    }
+  }
+
+  &__body {
+    padding-top: 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &__ornament {
+    color: $color-champagne-muted;
+  }
+
+  &__numeral {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    letter-spacing: 0.16em;
+    color: $color-champagne-muted;
+  }
+
+  &__text {
+    font-family: $font-serif;
+    font-weight: 400;
+    color: $color-burgundy;
+    text-wrap: balance;
+  }
+
+  &--center {
+    text-align: center;
+
+    .wish-moment__body {
+      align-items: center;
+    }
+
+    .wish-moment__text {
+      font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+      font-style: italic;
+      line-height: 1.32;
+      max-width: 24ch;
+    }
+  }
+
+  &--offset {
+    max-width: 680px;
+    margin-inline-start: auto;
+    text-align: end;
+
+    .wish-moment__rule {
+      transform-origin: right center;
+    }
+
+    .wish-moment__body {
+      align-items: flex-end;
+    }
+
+    .wish-moment__text {
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      line-height: 1.36;
+      color: $color-ink;
+    }
+
+    @include mobile {
+      margin-inline: 0;
+      text-align: center;
+
+      .wish-moment__body {
+        align-items: center;
+      }
+    }
+  }
+
+  &--culmination {
+    text-align: center;
+
+    .wish-moment__body {
+      align-items: center;
+    }
+
+    .wish-moment__text {
+      font-size: clamp(2.1rem, 4vw, 3.45rem);
+      font-style: italic;
+      line-height: 1.28;
+      color: $color-burgundy-deep;
+      max-width: 22ch;
+    }
+  }
+}
+
+// ---------- SCENE 03: THE GALLERY ----------
+.scene-gallery {
+  @include silk-surface;
+  padding-block: clamp(88px, 11vw, 148px);
+  border-bottom: 1px solid $color-line-light;
+
+  &__inner {
+    @include container;
+  }
+
+  &__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(44px, 5vw, 68px);
+    padding-bottom: 24px;
+    border-bottom: 1px solid $color-line-light;
+
+    @include mobile {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+
+  &__chapter {
+    @include kicker-text($color-burgundy);
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  &__heading {
+    font-family: $font-serif;
+    font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.06;
+    color: $color-burgundy;
+    text-wrap: balance;
+  }
+
+  &__subtitle {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    color: $color-ink-muted;
+    max-width: 30ch;
+    text-align: right;
+
+    @include mobile {
+      text-align: left;
+    }
+  }
+
+  // Asymmetric Editorial Grid: tall left plate balanced cleanly against stacked right pair
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(28px, 3.6vw, 52px);
+    align-items: start;
+
+    @include tablet {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(24px, 3vw, 38px);
+
+    .gallery-plate__media {
+      aspect-ratio: 16 / 10 !important;
+    }
+  }
+}
+
+.gallery-plate {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  @include focus-ring;
+
+  &__media {
+    position: relative;
+    overflow: hidden;
+    background-color: $color-ivory-soft;
+    border: 1px solid $color-line-champagne;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 58%, rgba(36, 23, 27, 0.36) 100%);
+      opacity: 0;
+      transition: opacity 0.45s $ease-editorial;
+      pointer-events: none;
+    }
+  }
+
+  &__expand-hint {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    z-index: 2;
+    font-family: $font-sans;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $color-ivory;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.35s $ease-editorial, transform 0.35s $ease-editorial;
+  }
+
+  &:hover,
+  &:focus-visible {
+    .gallery-plate__media img {
+      transform: scale(1.045);
+    }
+
+    .gallery-plate__media::after {
+      opacity: 1;
+    }
+
+    .gallery-plate__expand-hint {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery-plate__title {
+      color: $color-burgundy;
+    }
+  }
+
+  &__meta {
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__top-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.48rem;
+    font-weight: 400;
+    color: $color-ink;
+    transition: color 0.22s ease;
+  }
+
+  &__index {
+    font-family: $font-sans;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $color-champagne-muted;
+    white-space: nowrap;
+  }
+
+  &__caption {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: $color-ink-muted;
+    max-width: 48ch;
+  }
+}
+
+// ---------- Lightbox Dialog ----------
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 48px);
+  background-color: rgba(30, 14, 19, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: modal-fade-in 0.28s $ease-editorial;
+
+  &__inner {
+    position: relative;
+    width: 100%;
+    max-width: 1040px;
+    max-height: 92svh;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: $color-champagne-light;
+  }
+
+  &__counter {
+    font-family: $font-sans;
+    font-size: 0.74rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding-inline: 12px;
+    font-family: $font-sans;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $color-ivory;
+    border: 1px solid $color-line-dark;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    @include focus-ring($color-champagne-light);
+
+    &:hover {
+      background-color: rgba(245, 240, 233, 0.12);
+      border-color: $color-champagne-light;
+    }
+  }
+
+  &__stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    max-height: 68svh;
+    overflow: hidden;
+
+    img {
+      max-height: 68svh;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border: 1px solid rgba(203, 180, 142, 0.28);
+    }
+  }
+
+  &__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 46px;
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(30, 14, 19, 0.72);
+    border: 1px solid $color-line-dark;
+    color: $color-ivory;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    @include focus-ring($color-champagne-light);
+
+    &:hover {
+      background-color: $color-burgundy;
+      border-color: $color-champagne-light;
+    }
+
+    &--prev {
+      left: 12px;
+    }
+
+    &--next {
+      right: 12px;
+    }
+  }
+
+  &__footer {
+    text-align: center;
+    color: $color-ivory;
+  }
+
+  &__title {
+    font-family: $font-serif;
+    font-size: 1.55rem;
+    font-weight: 400;
+    color: $color-champagne-light;
+    margin-bottom: 4px;
+  }
+
+  &__caption {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 1.04rem;
+    color: rgba(245, 240, 233, 0.84);
+  }
+}
+
+// ---------- SCENE 04: THE ATMOSPHERE (Burgundy Interlude) ----------
+.scene-atmosphere {
+  position: relative;
+  min-height: 76svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(104px, 13vw, 168px);
+  background-color: $color-burgundy;
+  background-image:
+    radial-gradient(ellipse 65% 55% at 50% 42%, rgba(162, 68, 93, 0.28) 0%, transparent 70%),
+    radial-gradient(ellipse 90% 80% at 15% 90%, rgba(52, 12, 24, 0.6) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 88% 12%, rgba(203, 180, 142, 0.12) 0%, transparent 65%);
+  color: $color-ivory;
+  overflow: hidden;
+  cursor: pointer;
+
+  // Smooth curved architectural transitions between ivory and burgundy environments
+  &__arch-top,
+  &__arch-bottom {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    height: 68px;
+    pointer-events: none;
+    z-index: 1;
+    background-color: $color-ivory;
+  }
+
+  &__arch-top {
+    top: -34px;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+
+  &__arch-bottom {
+    bottom: -34px;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+
+  &__lattice {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: clamp(380px, 52vw, 680px);
+    height: clamp(380px, 52vw, 680px);
+    transform: translate(-50%, -50%);
+    color: $color-champagne-light;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &__crescent {
+    color: $color-champagne-light;
+    margin-bottom: 26px;
+  }
+
+  &__particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  &__petal {
+    position: absolute;
+    top: -6%;
+    left: var(--petal-left, 20%);
+    width: var(--petal-size, 15px);
+    height: calc(var(--petal-size, 15px) * 1.28);
+    border-radius: 74% 20% 72% 24%;
+    background: linear-gradient(155deg, rgba(235, 220, 196, 0.56) 0%, rgba(168, 62, 92, 0.72) 56%, rgba(84, 22, 40, 0.62) 100%);
+    opacity: 0;
+    animation: petal-drift-slow var(--petal-duration, 16s) linear infinite;
+    animation-delay: var(--petal-delay, 0s);
+  }
+
+  &__heart {
+    position: absolute;
+    left: var(--heart-left, 50%);
+    bottom: var(--heart-bottom, 18%);
+    color: $color-champagne-light;
+    opacity: 0;
+    animation: heart-float-soft var(--heart-duration, 11s) ease-in-out infinite;
+    animation-delay: var(--heart-delay, 0s);
+  }
+
+  &__spawned {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    color: $color-champagne-light;
+    pointer-events: none;
+    animation: interactive-float 2.2s $ease-editorial forwards;
+  }
+
+  &__content {
+    @include container;
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__chapter {
+    @include kicker-text($color-champagne-light);
+    margin-bottom: 28px;
+  }
+
+  &__ornament {
+    width: 48px;
+    height: 1px;
+    background-color: rgba(229, 214, 190, 0.45);
+    margin-bottom: 32px;
+  }
+
+  &__quote {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(1.85rem, 3.6vw, 3rem);
+    font-weight: 300;
+    line-height: 1.38;
+    letter-spacing: 0.005em;
+    color: $color-ivory;
+    text-wrap: balance;
+    margin-bottom: 28px;
+  }
+
+  &__subtext {
+    font-family: $font-sans;
+    font-size: 0.85rem;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    color: rgba(245, 240, 233, 0.82);
+    margin-bottom: 26px;
+  }
+
+  &__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding-inline: 18px;
+    border: 1px solid rgba(229, 214, 190, 0.34);
+    font-family: $font-sans;
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $color-champagne-light;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    @include focus-ring($color-champagne-light);
+
+    &:hover {
+      background-color: rgba(245, 240, 233, 0.1);
+      border-color: $color-champagne-light;
+    }
+  }
+}
+
+// ---------- SCENE 05: THE FINAL MOMENT ----------
+.scene-finale {
+  @include silk-surface;
+  padding-top: clamp(88px, 11vw, 148px);
+  padding-bottom: 52px;
+
+  &__inner {
+    @include container;
+  }
+
+  &__header {
+    text-align: center;
+    max-width: 680px;
+    margin-inline: auto;
+    margin-bottom: clamp(40px, 5vw, 60px);
+  }
+
+  &__chapter {
+    @include kicker-text($color-burgundy);
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  &__heading {
+    font-family: $font-serif;
+    font-size: clamp(2.5rem, 4.8vw, 4rem);
+    font-weight: 400;
+    line-height: 1.06;
+    color: $color-burgundy;
+    text-wrap: balance;
+  }
+
+  &__image-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    max-width: 1120px;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid $color-line-champagne;
+    box-shadow: 0 28px 64px -30px rgba(36, 23, 27, 0.32);
+    margin-bottom: clamp(44px, 5.5vw, 72px);
+    will-change: clip-path, opacity;
+  }
+
+  &__image-inner {
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  &__message-wrap {
+    max-width: 680px;
+    margin-inline: auto;
+    text-align: center;
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+
+  &__message {
+    font-family: $font-serif;
+    font-size: clamp(1.3rem, 2.1vw, 1.72rem);
+    font-weight: 400;
+    line-height: 1.62;
+    color: $color-ink;
+    margin-bottom: 34px;
+    text-wrap: balance;
+  }
+
+  &__divider-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 0 auto 28px;
+  }
+
+  &__divider {
+    width: 48px;
+    height: 1px;
+    background-color: $color-champagne-muted;
+  }
+
+  &__star {
+    color: $color-champagne-muted;
+    flex-shrink: 0;
+  }
+
+  &__signature {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
+    font-weight: 400;
+    color: $color-burgundy;
+    line-height: 1.25;
+  }
+}
+
+.editorial-footer {
+  @include container;
+  border-top: 1px solid $color-line-light;
+  padding-top: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: $font-sans;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $color-ink-muted;
+
+  @include mobile {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+}
+
+// =====================================================================
+// IMMERSIVE 3D CINEMATIC EXPERIENCE (Continuous WebGL World)
+// =====================================================================
+// Zero backdrop-filter over WebGL canvases for clean GPU compositing.
+
+.experience-shell--cinema {
+  background-color: #f5f0e9;
+  min-height: 100vh;
+  transition: background-color 0.6s ease;
+
+  &.theme-dark {
+    background-color: #29121c;
+
+    .scroll-hairline__fill {
+      background-color: $color-champagne-light;
+    }
+  }
+
+  // Override RTL typography for cinema classes
+  &.is-rtl {
+    .cinema-hero-title,
+    .cinema-hero-subtitle,
+    .cinema-wish__text,
+    .cinema-finale-title,
+    .cinema-finale-message,
+    .cinema-finale-sig,
+    .cinema-gift-note,
+    .cinema-sanctuary-sub,
+    .cinema-kicker,
+    .cinema-btn,
+    .cinema-dock__label,
+    .cinema-dock__num,
+    .cinema-dock__gallery-label,
+    .cinema-dock__toggle-pill,
+    .gallery-modal__heading,
+    .gallery-modal__chapter,
+    .gallery-modal__close {
+      font-family: $font-arabic;
+      letter-spacing: 0 !important;
+      font-style: normal !important;
+      text-transform: none !important;
+    }
+
+    .cinema-hero-title {
+      line-height: 1.2;
+    }
+
+    .cinema-wish__text {
+      line-height: 1.6;
+    }
+
+    .cinema-finale-title {
+      line-height: 1.25;
+    }
+
+    .cinema-dock__progress-fill {
+      transform-origin: right center;
+    }
+  }
+}
+
+.cinema-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &__canvas {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.cinema-scroll-track {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 520vh;
+  pointer-events: none;
+}
+
+// Adaptive Editorial Header (solid translucent surface, ZERO backdrop-filter)
+.editorial-header--light {
+  background-color: rgba(245, 240, 233, 0.78);
+  border-bottom: 1px solid rgba(100, 27, 48, 0.1);
+  color: $color-ink;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.editorial-header--dark {
+  background-color: rgba(45, 11, 21, 0.76);
+  border-bottom: 1px solid rgba(229, 214, 190, 0.18);
+  color: $color-ivory;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  .editorial-header__brand {
+    color: $color-ivory;
+  }
+
+  .editorial-header__link {
+    color: rgba(245, 240, 233, 0.8);
+
+    &:hover,
+    &.is-active {
+      color: $color-champagne-light;
+    }
+
+    &::after {
+      background-color: $color-champagne-light;
+    }
+  }
+
+  .lang-switch__btn {
+    color: rgba(245, 240, 233, 0.65);
+
+    &.is-active {
+      color: $color-ivory;
+    }
+  }
+
+  .lang-switch__sep {
+    color: rgba(229, 214, 190, 0.38);
+  }
+
+  .music-control {
+    border-color: rgba(229, 214, 190, 0.36);
+    color: $color-ivory;
+    background-color: rgba(59, 14, 26, 0.6);
+
+    &:hover {
+      border-color: $color-champagne-light;
+      color: $color-champagne-light;
+    }
+
+    &__bars span {
+      background-color: $color-champagne-light;
+    }
+  }
+}
+
+.cinema-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.cinema-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: calc(#{$header-height} + clamp(14px, 2.4vh, 28px)) clamp(20px, 5vw, 64px) clamp(76px, 9.5vh, 92px);
+  will-change: opacity, transform;
+
+  @include mobile {
+    padding: calc(#{$header-height-mobile} + 14px) 18px 80px;
+  }
+
+  &__top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 780px;
+
+    &--rose {
+      padding: 6px 24px;
+    }
+
+    &--sister {
+      max-width: 720px;
+      padding: 4px 16px;
+    }
+
+    &--finale {
+      max-width: 700px;
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 580px;
+  }
+
+  // Editorial asymmetry on desktop (mirrors naturally with CSS logical properties in RTL)
+  &--gift {
+    @media (min-width: 960px) {
+      align-items: flex-start;
+      text-align: start;
+      justify-content: center;
+      gap: clamp(28px, 4.5vh, 48px);
+      padding-inline: clamp(44px, 7vw, 108px);
+      padding-bottom: 112px;
+
+      .cinema-overlay__top,
+      .cinema-overlay__bottom {
+        align-items: flex-start;
+        max-width: 460px;
+      }
+
+      .cinema-actions {
+        justify-content: flex-start;
+      }
+
+      .cinema-hero-title {
+        font-size: clamp(3.5rem, 6.2vw, 5.5rem);
+      }
+
+      .cinema-gift-note {
+        text-align: start;
+      }
+    }
+  }
+
+  &--rose {
+    @media (min-width: 960px) {
+      align-items: flex-start;
+      text-align: start;
+      justify-content: center;
+      padding-inline: clamp(44px, 7vw, 108px);
+      padding-bottom: 96px;
+
+      .cinema-overlay__top--rose {
+        align-items: flex-start;
+        max-width: 470px;
+        padding: 0;
+      }
+
+      .cinema-wish-stack {
+        width: min(460px, 38vw);
+        place-items: start;
+      }
+
+      .cinema-wish {
+        align-items: flex-start;
+      }
+
+      .cinema-wish__text {
+        max-width: 21ch;
+      }
+    }
+  }
+}
+
+.cinema-kicker {
+  font-family: $font-sans;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: $color-burgundy;
+  margin-bottom: 6px;
+
+  &--light {
+    color: $color-champagne-light;
+  }
+}
+
+.cinema-hero-title {
+  font-family: $font-serif;
+  font-size: clamp(2.85rem, 6.2vw, 5.1rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: $color-burgundy;
+  text-wrap: balance;
+}
+
+.cinema-hero-subtitle {
+  margin-top: 8px;
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+  color: $color-ink-muted;
+}
+
+.cinema-gift-note {
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(1.08rem, 1.7vw, 1.32rem);
+  color: $color-ink;
+  background-color: rgba(245, 240, 233, 0.88);
+  padding: 8px 20px;
+  border: 1px solid rgba(100, 27, 48, 0.14);
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition:
+    opacity 0.55s $ease-editorial,
+    transform 0.55s $ease-editorial;
+  pointer-events: none;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cinema-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cinema-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: $font-sans;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.3s $ease-editorial;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--primary {
+    background-color: $color-burgundy;
+    color: $color-ivory;
+    border: 1px solid $color-burgundy;
+
+    &:hover {
+      background-color: $color-burgundy-deep;
+      border-color: $color-burgundy-deep;
+    }
+  }
+
+  &--outline {
+    background-color: rgba(245, 240, 233, 0.9);
+    color: $color-burgundy;
+    border: 1px solid rgba(100, 27, 48, 0.36);
+
+    &:hover {
+      background-color: $color-burgundy;
+      color: $color-ivory;
+      border-color: $color-burgundy;
+    }
+  }
+
+  &--quiet {
+    background-color: rgba(245, 240, 233, 0.84);
+    color: $color-ink;
+    border: 1px solid rgba(100, 27, 48, 0.18);
+
+    &:hover {
+      border-color: $color-burgundy;
+      color: $color-burgundy;
+    }
+  }
+}
+
+.cinema-wish-stack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  width: min(720px, 90vw);
+
+  &--sister {
+    min-height: 132px;
+  }
+}
+
+.cinema-wish {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.25s linear;
+
+  &__numeral {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    letter-spacing: 0.18em;
+    color: $color-champagne-light;
+  }
+
+  &__star {
+    color: $color-champagne-muted;
+  }
+
+  &__text {
+    font-family: $font-serif;
+    font-style: italic;
+    font-size: clamp(1.65rem, 3.3vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1.24;
+    text-wrap: balance;
+    max-width: 26ch;
+  }
+
+  &--light {
+    color: #fbf5eb;
+    text-shadow: 0 2px 24px rgba(32, 6, 14, 0.65);
+  }
+
+  &--sanctuary {
+    color: $color-burgundy-deep;
+    margin-top: 4px;
+    text-shadow: 0 1px 18px rgba(245, 240, 233, 0.9);
+  }
+}
+
+.cinema-sanctuary-sub {
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(1.06rem, 1.6vw, 1.26rem);
+  color: $color-ink-muted;
+  background-color: rgba(245, 240, 233, 0.84);
+  padding: 6px 16px;
+}
+
+.cinema-finale-title {
+  font-family: $font-serif;
+  font-size: clamp(2.45rem, 5.2vw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.04;
+  color: $color-burgundy;
+  text-wrap: balance;
+}
+
+.cinema-finale-message {
+  margin-top: 12px;
+  font-family: $font-serif;
+  font-size: clamp(1.12rem, 1.7vw, 1.38rem);
+  line-height: 1.5;
+  color: $color-ink;
+  max-width: 44ch;
+  text-wrap: balance;
+  text-shadow: 0 1px 16px rgba(246, 238, 224, 0.9);
+}
+
+.cinema-finale-sig-wrap {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 20px;
+  background-color: rgba(246, 238, 224, 0.86);
+  border: 1px solid rgba(100, 27, 48, 0.14);
+}
+
+.cinema-finale-sig {
+  font-family: $font-serif;
+  font-style: italic;
+  font-size: clamp(1.28rem, 2vw, 1.65rem);
+  color: $color-burgundy;
+}
+
+// ---------- Minimal Collapsible Bottom Cinema Dock ----------
+.cinema-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  max-width: calc(100vw - 24px);
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background-color: rgba(245, 240, 233, 0.94);
+    border: 1px solid rgba(100, 27, 48, 0.16);
+    box-shadow: 0 12px 32px rgba(42, 16, 24, 0.12);
+    color: $color-ink;
+  }
+
+  &__scenes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-family: $font-sans;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $color-ink-muted;
+    transition: background-color 0.25s ease, color 0.25s ease;
+
+    &:hover {
+      color: $color-burgundy;
+    }
+
+    &.is-active {
+      background-color: $color-burgundy;
+      color: $color-ivory;
+    }
+
+    @include mobile {
+      padding: 6px 9px;
+    }
+  }
+
+  &__num {
+    font-weight: 600;
+    opacity: 0.8;
+  }
+
+  &__label {
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__divider {
+    width: 1px;
+    height: 18px;
+    background-color: rgba(100, 27, 48, 0.16);
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__progress {
+    width: 56px;
+    height: 2px;
+    background-color: rgba(100, 27, 48, 0.14);
+    overflow: hidden;
+    flex-shrink: 0;
+
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: $color-burgundy;
+    transform-origin: left center;
+  }
+
+  &__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-family: $font-sans;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $color-burgundy;
+    border: 1px solid rgba(100, 27, 48, 0.2);
+
+    &:hover {
+      background-color: $color-burgundy;
+      color: $color-ivory;
+    }
+  }
+
+  &__gallery-label {
+    @include mobile {
+      display: none;
+    }
+  }
+
+  &__collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: $color-ink-muted;
+
+    &:hover {
+      color: $color-burgundy;
+      background-color: rgba(100, 27, 48, 0.08);
+    }
+  }
+
+  &__toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background-color: rgba(245, 240, 233, 0.94);
+    border: 1px solid rgba(100, 27, 48, 0.2);
+    color: $color-burgundy;
+    font-family: $font-sans;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    box-shadow: 0 8px 24px rgba(42, 16, 24, 0.12);
+  }
+
+  &--dark {
+    .cinema-dock__bar,
+    .cinema-dock__toggle-pill {
+      background-color: rgba(45, 11, 21, 0.92);
+      border-color: rgba(229, 214, 190, 0.28);
+      color: $color-ivory;
+    }
+
+    .cinema-dock__btn {
+      color: rgba(245, 240, 233, 0.74);
+
+      &:hover {
+        color: $color-champagne-light;
+      }
+
+      &.is-active {
+        background-color: $color-champagne-light;
+        color: $color-burgundy-deep;
+      }
+    }
+
+    .cinema-dock__divider {
+      background-color: rgba(229, 214, 190, 0.24);
+    }
+
+    .cinema-dock__progress {
+      background-color: rgba(229, 214, 190, 0.22);
+    }
+
+    .cinema-dock__progress-fill {
+      background-color: $color-champagne-light;
+    }
+
+    .cinema-dock__icon-btn {
+      color: $color-champagne-light;
+      border-color: rgba(229, 214, 190, 0.3);
+
+      &:hover {
+        background-color: $color-champagne-light;
+        color: $color-burgundy-deep;
+      }
+    }
+
+    .cinema-dock__collapse-btn {
+      color: rgba(245, 240, 233, 0.72);
+    }
+  }
+}
+
+// ---------- On-Demand Editorial Gallery Drawer Modal ----------
+.gallery-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 48px);
+  background-color: rgba(28, 8, 14, 0.86);
+  animation: modal-fade-in 0.35s $ease-editorial;
+
+  &__panel {
+    width: min(1080px, 100%);
+    max-height: 92vh;
+    overflow-y: auto;
+    background-color: $color-ivory;
+    border: 1px solid $color-line-champagne;
+    padding: clamp(24px, 4vw, 44px);
+    color: $color-ink;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid $color-line-light;
+  }
+
+  &__chapter {
+    @include kicker-text($color-burgundy);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  &__heading {
+    font-family: $font-serif;
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    font-weight: 400;
+    color: $color-burgundy;
+    line-height: 1.08;
+  }
+
+  &__close {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: $font-sans;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border: 1px solid $color-line-light;
+    color: $color-burgundy;
+
+    &:hover {
+      background-color: $color-burgundy;
+      color: $color-ivory;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.05fr);
+    grid-auto-rows: auto;
+    gap: clamp(16px, 2vw, 24px);
+    align-items: start;
+
+    .gallery-plate--lead {
+      grid-row: span 2;
+
+      .gallery-plate__media {
+        max-height: 58vh;
+      }
+    }
+
+    .gallery-plate--stack .gallery-plate__media {
+      max-height: 25vh;
+    }
+
+    @include tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .gallery-plate--lead {
+        grid-row: auto;
+
+        .gallery-plate__media {
+          max-height: none;
+        }
+      }
+
+      .gallery-plate--stack .gallery-plate__media {
+        max-height: none;
+      }
+    }
+
+    @include mobile {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__lightbox {
+    .lightbox__stage img {
+      max-height: 60vh;
+      margin: 0 auto;
+    }
+
+    .lightbox__footer {
+      text-align: center;
+      margin-top: 18px;
+      color: $color-ink;
+    }
+
+    .lightbox__title {
+      color: $color-burgundy;
+    }
+
+    .lightbox__caption {
+      color: $color-ink-muted;
+    }
+
+    .lightbox__nav {
+      color: $color-burgundy;
+      border-color: $color-line-light;
+      background-color: rgba(245, 240, 233, 0.92);
+
+      &:hover {
+        background-color: $color-burgundy;
+        color: $color-ivory;
+      }
+    }
+  }
+}
+
+.gallery-plate--modal {
+  text-align: start;
+}
+
+.cinema-dock__heart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: $color-burgundy;
+  border: 1px solid rgba(100, 27, 48, 0.18);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s $ease-editorial;
+
+  &:hover {
+    background-color: $color-burgundy;
+    color: $color-ivory;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+.cinema-dock--dark .cinema-dock__heart-btn {
+  color: $color-champagne-light;
+  border-color: rgba(229, 214, 190, 0.3);
+
+  &:hover {
+    background-color: $color-champagne-light;
+    color: #29121c;
+  }
+}
+
+// ---------- Refined Floating Heart Blessing Layer ----------
+@keyframes heart-blessing-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.7);
+  }
+  18% {
+    opacity: 0.88;
+    transform: translate3d(calc(var(--drift-x, 18px) * 0.25), -36px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 18px), -230px, 0) scale(1.16);
+  }
+}
+
+.heart-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  pointer-events: none;
+  overflow: hidden;
+
+  &__item {
+    position: absolute;
+    bottom: 84px;
+    will-change: transform, opacity;
+    animation: heart-blessing-rise 2.2s $ease-editorial forwards;
+
+    &--burgundy {
+      color: $color-burgundy;
+    }
+
+    &--champagne {
+      color: #c2a06f;
+    }
+
+    &--on-dark {
+      &.heart-burst__item--burgundy {
+        color: #d98299;
+      }
+
+      &.heart-burst__item--champagne {
+        color: #f0dcc0;
+      }
+    }
+  }
+}
+
+// ---------- Whisper-Thin Desktop Cursor Reticle ----------
+.editorial-cursor {
+  display: none;
+
+  @media (hover: hover) and (pointer: fine) {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(100, 27, 48, 0.42);
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition:
+      opacity 0.25s ease,
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+    display: block;
+
+    &.is-visible {
+      opacity: 1;
+    }
+
+    &.is-hovering {
+      border-color: rgba(100, 27, 48, 0.72);
+      background-color: rgba(215, 193, 160, 0.14);
+    }
+
+    &--dark {
+      border-color: rgba(215, 193, 160, 0.56);
+
+      &.is-hovering {
+        border-color: rgba(245, 240, 233, 0.85);
+        background-color: rgba(215, 193, 160, 0.16);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none !important;
+  }
+}

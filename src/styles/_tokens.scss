@@ -1,0 +1,34 @@
+// Palette — Warm Ivory, Deep Burgundy & Soft Champagne
+$color-ivory: #f5f0e9;
+$color-ivory-soft: #eee6db;
+$color-ivory-paper: #faf7f2;
+$color-champagne-surface: #ece2d2;
+$color-burgundy: #641b30;
+$color-burgundy-deep: #491222;
+$color-burgundy-soft: #7e2841;
+$color-champagne: #cbb48e;
+$color-champagne-light: #e5d6be;
+$color-champagne-muted: #9e8664;
+$color-ink: #24171b;
+$color-ink-muted: #5d4a50;
+$color-line-light: rgba(100, 27, 48, 0.14);
+$color-line-champagne: rgba(203, 180, 142, 0.42);
+$color-line-dark: rgba(245, 240, 233, 0.22);
+
+// Typography — Luxury Editorial Serif, Arabic Serif & Quiet Geometric Sans
+$font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+$font-arabic: 'Amiri', 'Cormorant Garamond', Georgia, serif;
+$font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+// Motion Curves
+$ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+
+// Layout
+$container-max: 1240px;
+$header-height: 72px;
+$header-height-mobile: 60px;
+
+// Breakpoints
+$bp-tablet: 1024px;
+$bp-mobile: 767px;

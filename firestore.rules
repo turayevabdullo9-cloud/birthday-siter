@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'turayevabdullo9@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidWish(data) {
+      return data.keys().hasAll(['senderName', 'category', 'message', 'authorUid', 'createdAt', 'displayDate']) &&
+        data.keys().hasOnly(['senderName', 'category', 'message', 'authorUid', 'createdAt', 'displayDate']) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.category is string && data.category in ['Dugona', 'Qarindosh'] &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 1200 &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.displayDate is string && data.displayDate.size() >= 1 && data.displayDate.size() <= 64;
+    }
+
+    function isValidGift(data) {
+      return data.keys().hasAll(['senderName', 'category', 'giftKey', 'note', 'authorUid', 'createdAt', 'displayDate']) &&
+        data.keys().hasOnly(['senderName', 'category', 'giftKey', 'note', 'authorUid', 'createdAt', 'displayDate']) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.category is string && data.category in ['Dugona', 'Qarindosh'] &&
+        data.giftKey is string && data.giftKey in ['rose_bouquet', 'silk_hijab', 'golden_tasbih', 'duas_keepsake'] &&
+        data.note is string && data.note.size() >= 1 && data.note.size() <= 400 &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.displayDate is string && data.displayDate.size() >= 1 && data.displayDate.size() <= 64;
+    }
+
+    match /wishes/{wishId} {
+      allow get: if isValidId(wishId) && (isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.authorUid == request.auth.uid);
+      allow create: if isSignedIn() &&
+        isValidId(wishId) &&
+        isValidWish(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(wishId) &&
+        isValidWish(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (existing().authorUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['senderName', 'message']))
+        );
+      allow delete: if isValidId(wishId) && isAdmin();
+    }
+
+    match /gifts/{giftId} {
+      allow get: if isValidId(giftId) && (isAdmin() || (isSignedIn() && existing().authorUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.authorUid == request.auth.uid);
+      allow create: if isSignedIn() &&
+        isValidId(giftId) &&
+        isValidGift(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(giftId) &&
+        isValidGift(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          isAdmin() ||
+          (existing().authorUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['senderName', 'note']))
+        );
+      allow delete: if isValidId(giftId) && isAdmin();
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list, create, update, delete: if false;
+    }
+  }
+}

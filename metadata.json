@@ -1,0 +1,6 @@
+{
+  "name": "Sevinch — Tug'ilgan Kun",
+  "description": "Sevinch opa uchun 25 dekabr munosabati bilan tayyorlangan nafis tug'ilgan kun sahifasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
